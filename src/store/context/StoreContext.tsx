@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
+import { doc, onSnapshot } from 'firebase/firestore';
 import {
   DEFAULT_STORE_SETTINGS,
   DEMO_BANNERS,
@@ -8,7 +9,9 @@ import {
   DEMO_PRODUCTS,
   DEMO_PROMOTIONS,
 } from '@shared/demoData';
+import { db, isFirebaseConfigured } from '@shared/firebase';
 import { fetchStorefrontBundle } from '@shared/storeService';
+import { applyStoreColorsToDocument } from '@shared/theme';
 import type {
   Banner,
   Brand,
@@ -74,13 +77,23 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     void load();
   }, []);
 
-  // Aplica cores personalizáveis no DOM
+  // Escuta alterações de identidade visual e cores em tempo real no Firestore
   useEffect(() => {
-    const root = document.documentElement;
-    root.style.setProperty('--brand-primary', settings.colors.primary);
-    root.style.setProperty('--brand-secondary', settings.colors.secondary);
-    root.style.setProperty('--brand-accent', settings.colors.accent);
-    root.style.setProperty('--brand-surface', settings.colors.surface);
+    if (!isFirebaseConfigured || !db) return;
+    return onSnapshot(
+      doc(db, 'settings', 'store'),
+      (snap) => {
+        if (snap.exists()) {
+          setSettings({ ...DEFAULT_STORE_SETTINGS, ...snap.data(), id: 'store' } as StoreSettings);
+        }
+      },
+      () => {},
+    );
+  }, []);
+
+  // Aplica todas as cores personalizáveis da loja no DOM em tempo real
+  useEffect(() => {
+    applyStoreColorsToDocument(settings.colors);
     document.title = `${settings.storeName} — Relógios e Acessórios em Moçambique`;
   }, [settings]);
 

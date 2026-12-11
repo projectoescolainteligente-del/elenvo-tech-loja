@@ -5,14 +5,14 @@ export default {
   theme: {
     extend: {
       colors: {
-        obsidian: '#0A0A0B',
-        charcoal: '#161618',
-        ivory: '#FAFAF8',
-        stoneSoft: '#F3F2EF',
+        obsidian: 'rgb(var(--brand-primary-rgb) / <alpha-value>)',
+        charcoal: 'color-mix(in srgb, rgb(var(--brand-primary-rgb)) 88%, white)',
+        ivory: 'rgb(var(--brand-secondary-rgb) / <alpha-value>)',
+        stoneSoft: 'rgb(var(--brand-surface-rgb) / <alpha-value>)',
         gold: {
-          DEFAULT: '#C5A059',
-          light: '#DEC082',
-          dark: '#9A7835',
+          DEFAULT: 'rgb(var(--brand-accent-rgb) / <alpha-value>)',
+          light: 'color-mix(in srgb, rgb(var(--brand-accent-rgb)) 72%, white)',
+          dark: 'color-mix(in srgb, rgb(var(--brand-accent-rgb)) 76%, black)',
         },
       },
       fontFamily: {
@@ -21,7 +21,7 @@ export default {
       },
       boxShadow: {
         luxury: '0 20px 50px -15px rgba(10, 10, 11, 0.12)',
-        gold: '0 8px 30px -8px rgba(197, 160, 89, 0.32)',
+        gold: '0 8px 30px -8px rgb(var(--brand-accent-rgb) / 0.35)',
       },
       keyframes: {
         fadeUp: {

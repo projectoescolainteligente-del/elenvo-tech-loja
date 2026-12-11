@@ -4,9 +4,24 @@
 
 :root {
   --brand-primary: #0a0a0b;
-  --brand-secondary: #ffffff;
+  --brand-secondary: #fafaf8;
   --brand-accent: #c5a059;
-  --brand-surface: #f5f4f1;
+  --brand-surface: #f3f2ef;
+  --brand-primary-rgb: 10 10 11;
+  --brand-secondary-rgb: 250 250 248;
+  --brand-accent-rgb: 197 160 89;
+  --brand-surface-rgb: 243 242 239;
+}
+
+body.admin-shell {
+  --brand-primary: #0a0a0b;
+  --brand-secondary: #fafaf8;
+  --brand-accent: #c5a059;
+  --brand-surface: #f3f2ef;
+  --brand-primary-rgb: 10 10 11;
+  --brand-secondary-rgb: 250 250 248;
+  --brand-accent-rgb: 197 160 89;
+  --brand-surface-rgb: 243 242 239;
 }
 
 @layer base {
@@ -35,16 +50,21 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(197, 160, 89, 0.35);
+  background: rgb(var(--brand-accent-rgb) / 0.35);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(197, 160, 89, 0.65);
+  background: rgb(var(--brand-accent-rgb) / 0.65);
 }
 
 .skeleton-shimmer {
-  background: linear-gradient(90deg, rgba(0, 0, 0, 0.04) 25%, rgba(197, 160, 89, 0.12) 50%, rgba(0, 0, 0, 0.04) 75%);
+  background: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.04) 25%,
+    rgb(var(--brand-accent-rgb) / 0.14) 50%,
+    rgba(0, 0, 0, 0.04) 75%
+  );
   background-size: 200% 100%;
   animation: shimmer 1.8s infinite linear;
 }

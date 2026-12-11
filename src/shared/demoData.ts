@@ -24,9 +24,9 @@ export const DEFAULT_STORE_SETTINGS: StoreSettings = {
   },
   colors: {
     primary: '#0A0A0B',
-    secondary: '#FFFFFF',
+    secondary: '#FAFAF8',
     accent: '#C5A059',
-    surface: '#F5F4F1',
+    surface: '#F3F2EF',
   },
   currency: 'MT',
   topBarMessages: [
