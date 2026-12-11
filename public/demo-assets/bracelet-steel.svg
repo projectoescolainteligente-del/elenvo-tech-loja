@@ -1,6 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 960" fill="none">
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 960" fill="none">
   <rect width="800" height="960" fill="#F3F1EC"/>
   <path d="M210 520C210 385 590 385 590 520C590 615 495 655 445 655" stroke="#18181B" stroke-width="28" stroke-linecap="round"/>
   <path d="M235 480C235 360 565 360 565 480" stroke="#C5A059" stroke-width="14" stroke-linecap="round"/>
-  <text x="400" y="925" text-anchor="middle" fill="#78716C" font-family="Arial, sans-serif" font-size="14" letter-spacing="3">IMAGEM DEMONSTRATIVA</text>
 </svg>

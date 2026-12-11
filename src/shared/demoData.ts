@@ -326,7 +326,7 @@ export const DEMO_BANNERS: Banner[] = [
       'Descubra a nova colecção Elenvo Tech em aço 316L, cristal de safira e acabamentos dourados — entrega rápida em Moçambique.',
     ctaLabel: 'Explorar Colecção',
     ctaUrl: '/catalogo?colecao=maputo-nocturne',
-    badgeText: 'DADOS DEMONSTRATIVOS • COLECÇÃO 2026',
+    badgeText: 'NOVA COLECÇÃO • ELENVO 2026',
     image: {
       id: 'ban-img-1',
       source: 'demo',

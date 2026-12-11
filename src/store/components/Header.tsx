@@ -6,7 +6,7 @@ import { useStore } from '../context/StoreContext';
 import { useCart } from '../context/CartContext';
 
 export function Header() {
-  const { settings, categories, usingDemoFallback } = useStore();
+  const { settings, categories } = useStore();
   const { cartCount, favorites, setIsCartOpen, setIsSearchOpen } = useCart();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -36,12 +36,6 @@ export function Header() {
               </span>
             )}
           </Link>
-
-          {usingDemoFallback && (
-            <span className="hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold tracking-wider uppercase bg-amber-100 text-amber-900 border border-amber-200">
-              Modo Demo
-            </span>
-          )}
         </div>
 
         <nav className="hidden lg:flex items-center gap-7 text-xs font-semibold tracking-[0.14em] uppercase text-stone-700">

@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 960" fill="none">
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 960" fill="none">
   <defs>
     <radialGradient id="bg1" cx="50%" cy="45%" r="60%">
       <stop offset="0%" stop-color="#26262B"/>
@@ -33,5 +33,4 @@
   <path d="M400 480L486 410" stroke="url(#gold1)" stroke-width="5.5" stroke-linecap="round"/>
   <path d="M400 500L400 342" stroke="#C5A059" stroke-width="2.5" stroke-linecap="round"/>
   <circle cx="400" cy="480" r="10" fill="url(#gold1)"/>
-  <text x="400" y="925" text-anchor="middle" fill="#9CA3AF" font-family="Arial, sans-serif" font-size="14" letter-spacing="3">IMAGEM DEMONSTRATIVA</text>
 </svg>
