@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 960" fill="none">
+  <rect width="800" height="960" fill="#141416"/>
+  <rect x="110" y="210" width="580" height="540" rx="28" fill="#1D1D21" stroke="#C5A059" stroke-width="3"/>
+  <circle cx="315" cy="480" r="120" fill="#0A0A0B" stroke="#C5A059" stroke-width="6"/>
+  <path d="M315 480L315 395M315 480L375 510" stroke="#E8CE96" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M475 535C475 425 605 425 605 535C605 605 555 628 525 628" stroke="#C5A059" stroke-width="18" stroke-linecap="round"/>
+  <text x="400" y="925" text-anchor="middle" fill="#9CA3AF" font-family="Arial, sans-serif" font-size="14" letter-spacing="3">IMAGEM DEMONSTRATIVA</text>
+</svg>

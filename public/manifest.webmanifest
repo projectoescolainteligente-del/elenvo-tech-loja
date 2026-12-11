@@ -1,0 +1,25 @@
+{
+  "name": "Elenvo Tech — Relógios e Acessórios",
+  "short_name": "Elenvo Tech",
+  "description": "Loja virtual premium de relógios e acessórios em Moçambique.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0A0A0B",
+  "theme_color": "#0A0A0B",
+  "lang": "pt-MZ",
+  "icons": [
+    {
+      "src": "/icons/icon-192.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/icon-512.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

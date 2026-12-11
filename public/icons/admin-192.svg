@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" fill="none">
+  <rect width="192" height="192" rx="40" fill="#0A0A0B"/>
+  <rect x="14" y="14" width="164" height="164" rx="30" stroke="#C5A059" stroke-width="3" stroke-opacity="0.45"/>
+  <text x="96" y="108" text-anchor="middle" fill="#FFFFFF" font-family="Georgia, serif" font-size="68" font-weight="700" letter-spacing="2">ET</text>
+  <text x="96" y="142" text-anchor="middle" fill="#C5A059" font-family="Arial, sans-serif" font-size="16" font-weight="700" letter-spacing="4">ADMIN</text>
+</svg>

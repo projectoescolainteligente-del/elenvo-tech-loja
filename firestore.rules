@@ -1,0 +1,664 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Assumed Data Model (Elenvo Tech)
+    // ===============================================================
+    //
+    // Collection: admins
+    // Document ID: {uid} (Firebase Auth UID)
+    // Fields:
+    //   - uid: string (required, immutable, matches {uid})
+    //   - email: string (required, email format)
+    //   - displayName: string (required, 1..120 chars)
+    //   - role: string (required, 'owner' | 'manager')
+    //   - active: bool (required)
+    //   - fcmTokens: list<string> (optional, max 10)
+    //   - createdAt: string (required, ISO 8601, immutable)
+    //   - updatedAt: string (optional, ISO 8601)
+    // Access: Read-only for self (uid == request.auth.uid). Writes via Admin SDK only.
+    //
+    // Collection: settings
+    // Document ID: 'store'
+    // Fields:
+    //   - id: string (required, 'store', immutable)
+    //   - storeName: string (required, 1..120)
+    //   - tagline: string (required, 0..300)
+    //   - logo: MediaRef | null (optional)
+    //   - colors: map { primary, secondary, accent, surface } (required)
+    //   - currency: string (required, 'MT' | 'MZN')
+    //   - topBarMessages: list<string> (required, max 20)
+    //   - contacts: map { phone, whatsapp?, email } (required)
+    //   - location: map { city, country, address } (required)
+    //   - businessHours: string (required, 0..200)
+    //   - deliveryInfo: string (required, 0..1000)
+    //   - socialLinks: map { instagram?, facebook?, tiktok? } (required)
+    //   - policies: map { about, delivery, returns, privacy, faq } (required)
+    //   - reservationExpiryMinutes: number (required, 5..10080)
+    //   - sections: map of 10 homepage boolean flags (required)
+    //   - updatedAt: string (required, ISO 8601)
+    // Access: Public read for 'store' doc. Active admin create/update. No delete.
+    //
+    // Collection: products
+    // Document ID: {productId}
+    // Fields:
+    //   - id: string (required, immutable, matches {productId})
+    //   - slug: string (required, 1..220)
+    //   - name: string (required, 1..200)
+    //   - brandId: string (required, 0..120)
+    //   - brandName: string (required, 0..150)
+    //   - categoryId: string (required, 0..120)
+    //   - categoryName: string (required, 0..150)
+    //   - collectionId: string (optional, 0..120)
+    //   - collectionName: string (optional, 0..150)
+    //   - gender: string (required, 'masculino' | 'feminino' | 'unissexo')
+    //   - shortDescription: string (required, 0..500)
+    //   - fullDescription: string (required, 0..10000)
+    //   - sku: string (required, 1..80)
+    //   - price: number (required, >= 0)
+    //   - promoPrice: number | null (optional, >= 0)
+    //   - discountPercent: number (optional, 0..100)
+    //   - stock: number (required, >= 0)
+    //   - reservedStock: number (required, >= 0)
+    //   - lowStockThreshold: number (required, >= 0)
+    //   - colors: list<string> (required, max 30)
+    //   - sizes: list<string> (required, max 30)
+    //   - variants: list<map> (required, max 50)
+    //   - material: string (required, 0..200)
+    //   - specs: map (required, max 40 entries)
+    //   - warranty: string (required, 0..1000)
+    //   - deliveryInfo: string (optional, 0..1000)
+    //   - images: list<MediaRef> (required, max 20)
+    //   - published: bool (required)
+    //   - isNew, isFeatured, isBestSeller, isExclusive, isGiftSuggestion, isRecommended: bool (required)
+    //   - availability: string (required, 'disponivel' | 'ultimas_unidades' | 'esgotado' | 'por_encomenda')
+    //   - salesCount: number (required, >= 0)
+    //   - isDemo: bool (optional)
+    //   - createdAt: string (required, ISO 8601, immutable)
+    //   - updatedAt: string (required, ISO 8601)
+    // Access: Public read when published == true. Full CRUD for active admins.
+    //
+    // Collection: categories
+    // Document ID: {categoryId}
+    // Fields: id (immutable), slug, name, description, image (MediaRef|null), order, active, specTemplate
+    // Access: Public read when active == true. Full CRUD for active admins.
+    //
+    // Collection: brands
+    // Document ID: {brandId}
+    // Fields: id (immutable), slug, name, description, logo (MediaRef|null), active
+    // Access: Public read when active == true. Full CRUD for active admins.
+    //
+    // Collection: collections
+    // Document ID: {collectionId}
+    // Fields: id (immutable), slug, name, subtitle, description, image (MediaRef|null), featured, order, active
+    // Access: Public read when active == true. Full CRUD for active admins.
+    //
+    // Collection: banners
+    // Document ID: {bannerId}
+    // Fields: id (immutable), title, subtitle, ctaLabel, ctaUrl, badgeText?, image? (MediaRef|null), order, active, placement ('hero'|'campaign')
+    // Access: Public read when active == true. Full CRUD for active admins.
+    //
+    // Collection: promotions
+    // Document ID: {promotionId}
+    // Fields: id (immutable), title, description?, scope, targetIds, discountType, discountValue, startAt, endAt, bannerImage? (MediaRef|null), active, createdAt (immutable)
+    // Access: Public read when active == true. Full CRUD for active admins.
+    //
+    // Collection: orders
+    // Document ID: {orderId}
+    // Access: Read-only for active admins. All writes via Backend Admin SDK (/api/orders, /api/admin/orders/:id).
+    //
+    // Collection: stockMovements
+    // Document ID: {movementId}
+    // Access: Read-only for active admins. All writes via Backend Admin SDK.
+    //
+    // Collection: notifications
+    // Document ID: {notificationId}
+    // Fields: id (immutable), type, title, body, orderId?, orderNumber?, productId?, read, createdAt (immutable)
+    // Access: Read for active admins. Update restricted strictly to 'read' boolean toggle by active admins. Create/Delete via Admin SDK only.
+    //
+    // Collection: adminLogs, driveAssets, counters
+    // Access: Read-only for active admins. All writes via Backend Admin SDK.
+    //
+    // Collection: systemSecrets
+    // Access: Completely denied for all client SDK requests. Accessed solely via Backend Admin SDK.
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isDocOwner() {
+      return isAuthenticated() && request.auth.uid == resource.data.uid;
+    }
+
+    function uidUnchanged() {
+      return !('uid' in request.resource.data) ||
+        request.resource.data.uid == request.auth.uid;
+    }
+
+    function uidNotModified() {
+      return !('uid' in request.resource.data) ||
+        request.resource.data.uid == resource.data.uid;
+    }
+
+    // Verifica se o utilizador autenticado possui perfil activo em admins/{uid}
+    function isActiveAdmin() {
+      return isAuthenticated() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.active == true &&
+        get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role in ['owner', 'manager'];
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function validStringLength(field, minLen, maxLen) {
+      return request.resource.data[field] is string &&
+        request.resource.data[field].size() >= minLen &&
+        request.resource.data[field].size() <= maxLen;
+    }
+
+    function isValidStringValue(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidOptionalStringValue(mapData, field, minLen, maxLen) {
+      return !(field in mapData) ||
+        mapData[field] == null ||
+        (mapData[field] is string &&
+         mapData[field].size() >= minLen &&
+         mapData[field].size() <= maxLen);
+    }
+
+    function isValidUrl(url) {
+      return url is string &&
+        url.size() <= 500 &&
+        (url.matches("^https://.*") || url.matches("^http://.*"));
+    }
+
+    function isValidInternalOrExternalUrl(url) {
+      return url is string &&
+        url.size() <= 300 &&
+        (url == "" || url.matches("^/.*") || url.matches("^https://.*") || url.matches("^http://.*"));
+    }
+
+    function isValidEmail(email) {
+      return email is string &&
+        email.size() <= 120 &&
+        email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    function isValidDateString(dateStr) {
+      return dateStr is string &&
+        dateStr.size() >= 20 &&
+        dateStr.size() <= 40 &&
+        dateStr.matches("^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$");
+    }
+
+    function isValidList(listVal, maxSize) {
+      return listVal is list && listVal.size() <= maxSize;
+    }
+
+    function isPositive(field) {
+      return request.resource.data[field] is number && request.resource.data[field] > 0;
+    }
+
+    function isNonNegativeNumber(val) {
+      return val is number && val >= 0 && val <= 100000000;
+    }
+
+    function isValidMap(mapData, allowedKeys) {
+      return mapData is map && mapData.keys().hasOnly(allowedKeys);
+    }
+
+    function isValidMediaRef(media) {
+      return media is map &&
+        media.keys().hasOnly([
+          'id', 'source', 'driveFileId', 'demoSlug', 'fileName',
+          'mimeType', 'alt', 'order', 'isPrimary', 'folderCategory'
+        ]) &&
+        media.keys().hasAll([
+          'id', 'source', 'fileName', 'mimeType', 'alt', 'order', 'isPrimary'
+        ]) &&
+        isValidStringValue(media.id, 1, 160) &&
+        media.source in ['drive', 'demo'] &&
+        isValidOptionalStringValue(media, 'driveFileId', 0, 160) &&
+        isValidOptionalStringValue(media, 'demoSlug', 0, 160) &&
+        isValidStringValue(media.fileName, 1, 255) &&
+        isValidStringValue(media.mimeType, 1, 100) &&
+        isValidStringValue(media.alt, 0, 300) &&
+        media.order is number && media.order >= 0 && media.order <= 1000 &&
+        media.isPrimary is bool &&
+        isValidOptionalStringValue(media, 'folderCategory', 0, 120);
+    }
+
+    function isValidOptionalMediaRef(data, field) {
+      return !(field in data) || data[field] == null || isValidMediaRef(data[field]);
+    }
+
+    // ===============================================================
+    // Domain Validators (Usados em create E update)
+    // ===============================================================
+
+    function isValidStoreSettings(data) {
+      return hasOnlyAllowedFields([
+          'id', 'storeName', 'tagline', 'logo', 'colors', 'currency',
+          'topBarMessages', 'contacts', 'location', 'businessHours',
+          'deliveryInfo', 'socialLinks', 'policies', 'reservationExpiryMinutes',
+          'sections', 'updatedAt'
+        ]) &&
+        hasRequiredFields([
+          'id', 'storeName', 'tagline', 'colors', 'currency',
+          'topBarMessages', 'contacts', 'location', 'businessHours',
+          'deliveryInfo', 'socialLinks', 'policies', 'reservationExpiryMinutes',
+          'sections', 'updatedAt'
+        ]) &&
+        data.id == 'store' &&
+        isValidStringValue(data.storeName, 1, 120) &&
+        isValidStringValue(data.tagline, 0, 300) &&
+        isValidOptionalMediaRef(data, 'logo') &&
+        data.colors is map &&
+        data.colors.keys().hasOnly(['primary', 'secondary', 'accent', 'surface']) &&
+        data.colors.keys().hasAll(['primary', 'secondary', 'accent', 'surface']) &&
+        isValidStringValue(data.colors.primary, 1, 30) &&
+        isValidStringValue(data.colors.secondary, 1, 30) &&
+        isValidStringValue(data.colors.accent, 1, 30) &&
+        isValidStringValue(data.colors.surface, 1, 30) &&
+        data.currency in ['MT', 'MZN'] &&
+        isValidList(data.topBarMessages, 20) &&
+        data.contacts is map &&
+        data.contacts.keys().hasOnly(['phone', 'whatsapp', 'email']) &&
+        data.contacts.keys().hasAll(['phone', 'email']) &&
+        isValidStringValue(data.contacts.phone, 0, 40) &&
+        isValidOptionalStringValue(data.contacts, 'whatsapp', 0, 40) &&
+        (data.contacts.email == '' || isValidEmail(data.contacts.email)) &&
+        data.location is map &&
+        data.location.keys().hasOnly(['city', 'country', 'address']) &&
+        data.location.keys().hasAll(['city', 'country', 'address']) &&
+        isValidStringValue(data.location.city, 0, 100) &&
+        isValidStringValue(data.location.country, 0, 100) &&
+        isValidStringValue(data.location.address, 0, 300) &&
+        isValidStringValue(data.businessHours, 0, 200) &&
+        isValidStringValue(data.deliveryInfo, 0, 1000) &&
+        data.socialLinks is map &&
+        data.socialLinks.keys().hasOnly(['instagram', 'facebook', 'tiktok']) &&
+        isValidOptionalStringValue(data.socialLinks, 'instagram', 0, 300) &&
+        isValidOptionalStringValue(data.socialLinks, 'facebook', 0, 300) &&
+        isValidOptionalStringValue(data.socialLinks, 'tiktok', 0, 300) &&
+        data.policies is map &&
+        data.policies.keys().hasOnly(['about', 'delivery', 'returns', 'privacy', 'faq']) &&
+        data.policies.keys().hasAll(['about', 'delivery', 'returns', 'privacy', 'faq']) &&
+        isValidStringValue(data.policies.about, 0, 5000) &&
+        isValidStringValue(data.policies.delivery, 0, 5000) &&
+        isValidStringValue(data.policies.returns, 0, 5000) &&
+        isValidStringValue(data.policies.privacy, 0, 5000) &&
+        isValidList(data.policies.faq, 50) &&
+        data.reservationExpiryMinutes is number &&
+        data.reservationExpiryMinutes >= 5 &&
+        data.reservationExpiryMinutes <= 10080 &&
+        data.sections is map &&
+        data.sections.keys().hasOnly([
+          'showTopBar', 'showHero', 'showCategories', 'showNewArrivals',
+          'showBestSellers', 'showPromotions', 'showCollections',
+          'showRecommended', 'showGiftSuggestions', 'showFeatured'
+        ]) &&
+        data.sections.keys().hasAll([
+          'showTopBar', 'showHero', 'showCategories', 'showNewArrivals',
+          'showBestSellers', 'showPromotions', 'showCollections',
+          'showRecommended', 'showGiftSuggestions', 'showFeatured'
+        ]) &&
+        data.sections.showTopBar is bool &&
+        data.sections.showHero is bool &&
+        data.sections.showCategories is bool &&
+        data.sections.showNewArrivals is bool &&
+        data.sections.showBestSellers is bool &&
+        data.sections.showPromotions is bool &&
+        data.sections.showCollections is bool &&
+        data.sections.showRecommended is bool &&
+        data.sections.showGiftSuggestions is bool &&
+        data.sections.showFeatured is bool &&
+        isValidDateString(data.updatedAt);
+    }
+
+    function isValidProduct(data, productId) {
+      return hasOnlyAllowedFields([
+          'id', 'slug', 'name', 'brandId', 'brandName', 'categoryId', 'categoryName',
+          'collectionId', 'collectionName', 'gender', 'shortDescription', 'fullDescription',
+          'sku', 'price', 'promoPrice', 'discountPercent', 'stock', 'reservedStock',
+          'lowStockThreshold', 'colors', 'sizes', 'variants', 'material', 'specs',
+          'warranty', 'deliveryInfo', 'images', 'published', 'isNew', 'isFeatured',
+          'isBestSeller', 'isExclusive', 'isGiftSuggestion', 'isRecommended',
+          'availability', 'salesCount', 'isDemo', 'createdAt', 'updatedAt'
+        ]) &&
+        hasRequiredFields([
+          'id', 'slug', 'name', 'brandId', 'brandName', 'categoryId', 'categoryName',
+          'gender', 'shortDescription', 'fullDescription', 'sku', 'price', 'stock',
+          'reservedStock', 'lowStockThreshold', 'colors', 'sizes', 'variants',
+          'material', 'specs', 'warranty', 'images', 'published', 'isNew',
+          'isFeatured', 'isBestSeller', 'isExclusive', 'isGiftSuggestion',
+          'isRecommended', 'availability', 'salesCount', 'createdAt', 'updatedAt'
+        ]) &&
+        data.id == productId &&
+        isValidStringValue(data.id, 1, 120) &&
+        isValidStringValue(data.slug, 1, 220) &&
+        isValidStringValue(data.name, 1, 200) &&
+        isValidStringValue(data.brandId, 0, 120) &&
+        isValidStringValue(data.brandName, 0, 150) &&
+        isValidStringValue(data.categoryId, 0, 120) &&
+        isValidStringValue(data.categoryName, 0, 150) &&
+        isValidOptionalStringValue(data, 'collectionId', 0, 120) &&
+        isValidOptionalStringValue(data, 'collectionName', 0, 150) &&
+        data.gender in ['masculino', 'feminino', 'unissexo'] &&
+        isValidStringValue(data.shortDescription, 0, 500) &&
+        isValidStringValue(data.fullDescription, 0, 10000) &&
+        isValidStringValue(data.sku, 1, 80) &&
+        isNonNegativeNumber(data.price) &&
+        (!('promoPrice' in data) || data.promoPrice == null || isNonNegativeNumber(data.promoPrice)) &&
+        (!('discountPercent' in data) || (data.discountPercent is number && data.discountPercent >= 0 && data.discountPercent <= 100)) &&
+        isNonNegativeNumber(data.stock) &&
+        isNonNegativeNumber(data.reservedStock) &&
+        isNonNegativeNumber(data.lowStockThreshold) &&
+        isValidList(data.colors, 30) &&
+        isValidList(data.sizes, 30) &&
+        isValidList(data.variants, 50) &&
+        isValidStringValue(data.material, 0, 200) &&
+        data.specs is map && data.specs.size() <= 40 &&
+        isValidStringValue(data.warranty, 0, 1000) &&
+        isValidOptionalStringValue(data, 'deliveryInfo', 0, 1000) &&
+        isValidList(data.images, 20) &&
+        (data.images.size() == 0 || isValidMediaRef(data.images[0])) &&
+        data.published is bool &&
+        data.isNew is bool &&
+        data.isFeatured is bool &&
+        data.isBestSeller is bool &&
+        data.isExclusive is bool &&
+        data.isGiftSuggestion is bool &&
+        data.isRecommended is bool &&
+        data.availability in ['disponivel', 'ultimas_unidades', 'esgotado', 'por_encomenda'] &&
+        isNonNegativeNumber(data.salesCount) &&
+        (!('isDemo' in data) || data.isDemo is bool) &&
+        isValidDateString(data.createdAt) &&
+        isValidDateString(data.updatedAt);
+    }
+
+    function isValidCategory(data, categoryId) {
+      return hasOnlyAllowedFields([
+          'id', 'slug', 'name', 'description', 'image', 'order', 'active', 'specTemplate'
+        ]) &&
+        hasRequiredFields([
+          'id', 'slug', 'name', 'description', 'order', 'active', 'specTemplate'
+        ]) &&
+        data.id == categoryId &&
+        isValidStringValue(data.id, 1, 120) &&
+        isValidStringValue(data.slug, 1, 140) &&
+        isValidStringValue(data.name, 1, 120) &&
+        isValidStringValue(data.description, 0, 600) &&
+        isValidOptionalMediaRef(data, 'image') &&
+        data.order is number && data.order >= 0 && data.order <= 10000 &&
+        data.active is bool &&
+        isValidList(data.specTemplate, 30);
+    }
+
+    function isValidBrand(data, brandId) {
+      return hasOnlyAllowedFields([
+          'id', 'slug', 'name', 'description', 'logo', 'active'
+        ]) &&
+        hasRequiredFields([
+          'id', 'slug', 'name', 'description', 'active'
+        ]) &&
+        data.id == brandId &&
+        isValidStringValue(data.id, 1, 120) &&
+        isValidStringValue(data.slug, 1, 140) &&
+        isValidStringValue(data.name, 1, 120) &&
+        isValidStringValue(data.description, 0, 600) &&
+        isValidOptionalMediaRef(data, 'logo') &&
+        data.active is bool;
+    }
+
+    function isValidCollection(data, collectionId) {
+      return hasOnlyAllowedFields([
+          'id', 'slug', 'name', 'subtitle', 'description', 'image', 'featured', 'order', 'active'
+        ]) &&
+        hasRequiredFields([
+          'id', 'slug', 'name', 'subtitle', 'description', 'featured', 'order', 'active'
+        ]) &&
+        data.id == collectionId &&
+        isValidStringValue(data.id, 1, 120) &&
+        isValidStringValue(data.slug, 1, 140) &&
+        isValidStringValue(data.name, 1, 120) &&
+        isValidStringValue(data.subtitle, 0, 200) &&
+        isValidStringValue(data.description, 0, 800) &&
+        isValidOptionalMediaRef(data, 'image') &&
+        data.featured is bool &&
+        data.order is number && data.order >= 0 && data.order <= 10000 &&
+        data.active is bool;
+    }
+
+    function isValidBanner(data, bannerId) {
+      return hasOnlyAllowedFields([
+          'id', 'title', 'subtitle', 'ctaLabel', 'ctaUrl', 'badgeText',
+          'image', 'order', 'active', 'placement'
+        ]) &&
+        hasRequiredFields([
+          'id', 'title', 'subtitle', 'ctaLabel', 'ctaUrl', 'order', 'active', 'placement'
+        ]) &&
+        data.id == bannerId &&
+        isValidStringValue(data.id, 1, 120) &&
+        isValidStringValue(data.title, 1, 200) &&
+        isValidStringValue(data.subtitle, 0, 500) &&
+        isValidStringValue(data.ctaLabel, 0, 80) &&
+        isValidInternalOrExternalUrl(data.ctaUrl) &&
+        isValidOptionalStringValue(data, 'badgeText', 0, 100) &&
+        isValidOptionalMediaRef(data, 'image') &&
+        data.order is number && data.order >= 0 && data.order <= 10000 &&
+        data.active is bool &&
+        data.placement in ['hero', 'campaign'];
+    }
+
+    function isValidPromotion(data, promotionId) {
+      return hasOnlyAllowedFields([
+          'id', 'title', 'description', 'scope', 'targetIds',
+          'discountType', 'discountValue', 'startAt', 'endAt',
+          'bannerImage', 'active', 'createdAt'
+        ]) &&
+        hasRequiredFields([
+          'id', 'title', 'scope', 'targetIds', 'discountType',
+          'discountValue', 'startAt', 'endAt', 'active', 'createdAt'
+        ]) &&
+        data.id == promotionId &&
+        isValidStringValue(data.id, 1, 120) &&
+        isValidStringValue(data.title, 1, 200) &&
+        isValidOptionalStringValue(data, 'description', 0, 1000) &&
+        data.scope in ['product', 'brand', 'category', 'collection', 'store'] &&
+        isValidList(data.targetIds, 200) &&
+        data.discountType in ['percentage', 'fixed'] &&
+        data.discountValue is number && data.discountValue > 0 &&
+        data.discountValue <= 10000000 &&
+        (data.discountType != 'percentage' || data.discountValue <= 100) &&
+        isValidDateString(data.startAt) &&
+        isValidDateString(data.endAt) &&
+        isValidOptionalMediaRef(data, 'bannerImage') &&
+        data.active is bool &&
+        isValidDateString(data.createdAt);
+    }
+
+    function isValidAdminNotification(data, notificationId) {
+      return hasOnlyAllowedFields([
+          'id', 'type', 'title', 'body', 'orderId', 'orderNumber',
+          'productId', 'read', 'createdAt'
+        ]) &&
+        hasRequiredFields([
+          'id', 'type', 'title', 'body', 'read', 'createdAt'
+        ]) &&
+        data.id == notificationId &&
+        isValidStringValue(data.id, 1, 120) &&
+        data.type in ['nova_encomenda', 'stock_reduzido', 'stock_esgotado', 'sistema'] &&
+        isValidStringValue(data.title, 1, 200) &&
+        isValidStringValue(data.body, 1, 1000) &&
+        isValidOptionalStringValue(data, 'orderId', 0, 160) &&
+        isValidOptionalStringValue(data, 'orderNumber', 0, 60) &&
+        isValidOptionalStringValue(data, 'productId', 0, 160) &&
+        data.read is bool &&
+        isValidDateString(data.createdAt);
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // Vitrine pública lê settings/store; apenas admins activos editam; sem eliminação
+    match /settings/{settingId} {
+      allow read: if settingId == 'store';
+      allow create: if isActiveAdmin() &&
+        settingId == 'store' &&
+        isValidStoreSettings(request.resource.data);
+      allow update: if isActiveAdmin() &&
+        settingId == 'store' &&
+        isValidStoreSettings(request.resource.data) &&
+        areImmutableFieldsUnchanged(['id']);
+      allow delete: if false;
+    }
+
+    // Vitrine pública lê apenas produtos publicados; admins activos gerem todo o catálogo
+    match /products/{productId} {
+      allow read: if resource.data.published == true || isActiveAdmin();
+      allow create: if isActiveAdmin() &&
+        isValidProduct(request.resource.data, productId);
+      allow update: if isActiveAdmin() &&
+        isValidProduct(request.resource.data, productId) &&
+        areImmutableFieldsUnchanged(['id', 'createdAt']);
+      allow delete: if isActiveAdmin();
+    }
+
+    // Vitrine pública lê apenas categorias activas; admins activos gerem
+    match /categories/{categoryId} {
+      allow read: if resource.data.active == true || isActiveAdmin();
+      allow create: if isActiveAdmin() &&
+        isValidCategory(request.resource.data, categoryId);
+      allow update: if isActiveAdmin() &&
+        isValidCategory(request.resource.data, categoryId) &&
+        areImmutableFieldsUnchanged(['id']);
+      allow delete: if isActiveAdmin();
+    }
+
+    // Vitrine pública lê apenas marcas activas; admins activos gerem
+    match /brands/{brandId} {
+      allow read: if resource.data.active == true || isActiveAdmin();
+      allow create: if isActiveAdmin() &&
+        isValidBrand(request.resource.data, brandId);
+      allow update: if isActiveAdmin() &&
+        isValidBrand(request.resource.data, brandId) &&
+        areImmutableFieldsUnchanged(['id']);
+      allow delete: if isActiveAdmin();
+    }
+
+    // Vitrine pública lê apenas colecções activas; admins activos gerem
+    match /collections/{collectionId} {
+      allow read: if resource.data.active == true || isActiveAdmin();
+      allow create: if isActiveAdmin() &&
+        isValidCollection(request.resource.data, collectionId);
+      allow update: if isActiveAdmin() &&
+        isValidCollection(request.resource.data, collectionId) &&
+        areImmutableFieldsUnchanged(['id']);
+      allow delete: if isActiveAdmin();
+    }
+
+    // Vitrine pública lê apenas banners activos; admins activos gerem
+    match /banners/{bannerId} {
+      allow read: if resource.data.active == true || isActiveAdmin();
+      allow create: if isActiveAdmin() &&
+        isValidBanner(request.resource.data, bannerId);
+      allow update: if isActiveAdmin() &&
+        isValidBanner(request.resource.data, bannerId) &&
+        areImmutableFieldsUnchanged(['id']);
+      allow delete: if isActiveAdmin();
+    }
+
+    // Vitrine pública lê apenas promoções activas; admins activos gerem
+    match /promotions/{promotionId} {
+      allow read: if resource.data.active == true || isActiveAdmin();
+      allow create: if isActiveAdmin() &&
+        isValidPromotion(request.resource.data, promotionId);
+      allow update: if isActiveAdmin() &&
+        isValidPromotion(request.resource.data, promotionId) &&
+        areImmutableFieldsUnchanged(['id', 'createdAt']);
+      allow delete: if isActiveAdmin();
+    }
+
+    // Encomendas: leitura apenas por admins activos; escrita exclusiva via Backend Admin SDK
+    match /orders/{orderId} {
+      allow read: if isActiveAdmin();
+      allow create, update, delete: if false;
+    }
+
+    // Movimentos de stock: leitura apenas por admins activos; escrita exclusiva via Admin SDK
+    match /stockMovements/{movementId} {
+      allow read: if isActiveAdmin();
+      allow create, update, delete: if false;
+    }
+
+    // Notificações: leitura por admins activos; toggle estrito de 'read' por admin activo
+    match /notifications/{notificationId} {
+      allow read: if isActiveAdmin();
+      allow create, delete: if false;
+      allow update: if isActiveAdmin() &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read']) &&
+        areImmutableFieldsUnchanged([
+          'id', 'type', 'title', 'body', 'orderId', 'orderNumber', 'productId', 'createdAt'
+        ]) &&
+        isValidAdminNotification(request.resource.data, notificationId);
+    }
+
+    // Registos de auditoria, assets do Drive e contadores: leitura por admins activos; escrita via Admin SDK
+    match /adminLogs/{logId} {
+      allow read: if isActiveAdmin();
+      allow create, update, delete: if false;
+    }
+
+    match /driveAssets/{assetId} {
+      allow read: if isActiveAdmin();
+      allow create, update, delete: if false;
+    }
+
+    match /counters/{counterId} {
+      allow read: if isActiveAdmin();
+      allow create, update, delete: if false;
+    }
+
+    // Segredos de sistema (ex: tokens OAuth Google Drive): bloqueio total para SDK cliente
+    match /systemSecrets/{secretId} {
+      allow read, write: if false;
+    }
+
+    // Perfis administrativos: leitura apenas do próprio documento; sem escrita cliente (previne auto-promoção)
+    match /admins/{uid} {
+      allow read: if isOwner(uid);
+      allow create, update, delete: if false;
+    }
+
+    // Default Deny para qualquer outro caminho não especificado
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

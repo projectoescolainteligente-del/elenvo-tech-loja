@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 960" fill="none">
+  <rect width="800" height="960" fill="#191817"/>
+  <rect x="336" y="100" width="128" height="220" rx="12" fill="#2A2826" stroke="#45413D" stroke-width="2"/>
+  <rect x="336" y="640" width="128" height="220" rx="12" fill="#2A2826" stroke="#45413D" stroke-width="2"/>
+  <rect x="225" y="305" width="350" height="350" rx="76" fill="#D6D3CD" stroke="#9C968D" stroke-width="6"/>
+  <rect x="255" y="335" width="290" height="290" rx="54" fill="#3B241A" stroke="#C5A059" stroke-width="3"/>
+  <circle cx="342" cy="480" r="46" fill="#EFECE6"/>
+  <circle cx="458" cy="480" r="46" fill="#EFECE6"/>
+  <path d="M400 480L400 375" stroke="#EFECE6" stroke-width="5.5" stroke-linecap="round"/>
+  <path d="M400 480L480 480" stroke="#C5A059" stroke-width="5.5" stroke-linecap="round"/>
+  <circle cx="400" cy="480" r="9" fill="#C5A059"/>
+  <text x="400" y="925" text-anchor="middle" fill="#A8A29E" font-family="Arial, sans-serif" font-size="14" letter-spacing="3">IMAGEM DEMONSTRATIVA</text>
+</svg>
