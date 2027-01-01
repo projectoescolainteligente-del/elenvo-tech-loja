@@ -232,6 +232,18 @@ html,body{overflow-x:hidden}
  .card .ph img{height:215px}
  .seal h3{font-size:.6rem}
 }
+
+/* Fotos telemóvel v3 — relógio grande, sem vazio lateral */
+@media (max-width:640px){
+ .hero-img{padding:0}
+ .hero-img img{width:100%;height:270px;object-fit:cover;object-position:center 32%}
+ .hero-img figcaption{padding:9px 0 11px}
+ .card .ph img{width:100%;height:260px;padding:0;object-fit:cover;object-position:center 32%}
+}
+@media (max-width:380px){
+ .hero-img img{height:240px}
+ .card .ph img{height:235px}
+}
 </style>
 </head>
 <body>
