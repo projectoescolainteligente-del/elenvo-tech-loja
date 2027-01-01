@@ -633,7 +633,7 @@ body.detail-open main>.detail.active{display:block}
     var d=document.querySelector('[data-detail="'+h+'"]');
     document.querySelectorAll('.detail').forEach(function(x){x.classList.remove('active')});
     if(d){document.body.classList.add('detail-open');d.classList.add('active');window.scrollTo(0,0);}
-    else{document.body.classList.remove('detail-open');}
+    else{document.body.classList.remove('detail-open');if(h==='modelos'){var m=document.getElementById('modelos');if(m)setTimeout(function(){m.scrollIntoView()},30);}}
   }
   window.addEventListener('hashchange',route);route();
 })();
