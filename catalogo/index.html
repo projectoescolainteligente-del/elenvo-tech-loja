@@ -244,6 +244,44 @@ html,body{overflow-x:hidden}
  .hero-img img{height:240px}
  .card .ph img{height:235px}
 }
+
+/* Responsividade telemóvel v4 — padrão loja mobile (pesquisa 2027-01-01) */
+@media (max-width:640px){
+ body{font-size:16px}
+ .wrap{padding:0 16px}
+ .hero{padding-top:16px;padding-bottom:30px;gap:16px;text-align:left}
+ .hero-img{order:-1}
+ .hero-img img{height:auto;aspect-ratio:4/3}
+ .kicker{font-size:.68rem}
+ .hero h1{font-size:clamp(1.9rem,8.6vw,2.4rem)}
+ .hero p.lead{font-size:1rem;margin-left:0;margin-right:0}
+ .price-line{justify-content:flex-start}
+ .hero-ctas{flex-direction:row}
+ .hero-ctas .btn{flex:1;width:auto;min-height:52px;padding:12px 8px;font-size:.72rem;letter-spacing:.08em}
+ .grid{grid-template-columns:repeat(2,1fr);gap:22px 14px;max-width:none}
+ .card .ph img{height:auto;aspect-ratio:3/4}
+ .card .body{padding:12px 2px 0;text-align:left}
+ .card h3{font-size:.86rem;letter-spacing:.12em;line-height:1.35;min-height:2.3em}
+ .card .desc{display:none}
+ .card .price{font-size:1rem;margin-top:4px}
+ .card .price s{font-size:.86rem}
+ .card .terms{font-size:.74rem;margin-bottom:10px;line-height:1.4}
+ .card .btn{min-height:48px;padding:10px 6px;font-size:.68rem;letter-spacing:.08em}
+ .tag{font-size:.58rem;padding:5px 8px;top:8px;left:8px}
+ .sec-head{text-align:left}
+ .sec-head h2{font-size:clamp(1.7rem,7.6vw,2.1rem)}
+ section{padding:40px 0}
+ .steps-grid{gap:22px}
+ .step{text-align:left;display:grid;grid-template-columns:44px 1fr;column-gap:12px;padding:0}
+ .step .num{grid-row:span 2;font-size:2rem}
+ .step h3{margin:4px 0 4px}
+ summary{min-height:52px}
+}
+@media (max-width:380px){
+ .grid{gap:20px 10px}
+ .hero-ctas .btn{font-size:.66rem}
+ .card .btn{font-size:.62rem}
+}
 </style>
 </head>
 <body>
