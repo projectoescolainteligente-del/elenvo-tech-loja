@@ -122,6 +122,59 @@ section{padding:58px 0}
 .sticky-wa .btn{flex:1}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.card .ph img{transition:none}}
+
+/* Responsividade telemóvel — 2027-01-01 */
+html,body{overflow-x:hidden}
+@media (max-width:640px){
+ .wrap{padding:0 16px}
+ .trustbar{font-size:.68rem;letter-spacing:.1em;padding:8px 10px;line-height:1.45}
+ .head{padding-top:12px;padding-bottom:12px;gap:10px}
+ .logo{font-size:.92rem;letter-spacing:.2em}
+ .logo small{font-size:.52rem;letter-spacing:.26em}
+ .head .btn.small{min-height:44px;padding:10px 14px;font-size:.72rem;white-space:nowrap}
+ .hero{padding-top:26px;padding-bottom:36px;gap:14px}
+ .hero-img{padding:16px 12px 4px}
+ .hero-img img{height:min(300px,52vw);min-height:210px}
+ .hero-img figcaption{padding:10px 0 12px;font-size:.7rem}
+ .kicker{font-size:.68rem;letter-spacing:.24em;margin-bottom:12px}
+ .hero h1{font-size:clamp(2.15rem,11vw,2.9rem)}
+ .hero p.lead{font-size:1rem;margin-top:16px}
+ .price-line{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:4px 10px;margin:16px 0 22px}
+ .price-line s,.price-line .save{margin:0}
+ .hero-ctas{flex-direction:column;align-items:stretch}
+ .hero-ctas .btn{width:100%;min-height:52px}
+ .hero-note{font-size:.86rem}
+ .seal{padding:16px 4px;gap:12px}
+ .seal svg{width:24px;height:24px}
+ .seal h3{font-size:.84rem}
+ .seal p{font-size:.9rem}
+ section{padding:44px 0}
+ .sec-head{margin-bottom:34px}
+ .sec-head h2{font-size:clamp(1.8rem,8.5vw,2.3rem)}
+ .grid{gap:42px}
+ .card .ph img{height:min(330px,82vw);padding:20px 14px}
+ .card .body{padding-top:18px}
+ .card .btn{min-height:52px}
+ .steps-grid{gap:30px}
+ .step .num{font-size:2.5rem}
+ summary{padding:18px 2px;font-size:.98rem}
+ details p{padding-bottom:20px}
+ .closing p{font-size:1rem}
+ .closing .btn{width:100%;max-width:420px;min-height:52px}
+ footer{padding:36px 0 104px}
+ .sticky-wa{padding:10px 12px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+ .sticky-wa .btn{min-height:52px;font-size:.8rem;letter-spacing:.12em}
+}
+@media (max-width:380px){
+ .wrap{padding:0 13px}
+ .logo{font-size:.82rem;letter-spacing:.16em}
+ .head .btn.small{padding:9px 11px;font-size:.66rem;letter-spacing:.06em}
+ .trustbar{font-size:.62rem}
+ .hero h1{font-size:2.05rem}
+ .hero-img img{height:250px;min-height:190px}
+ .card .ph img{height:290px}
+ .price-line strong{font-size:1.22rem}
+}
 </style>
 </head>
 <body>
